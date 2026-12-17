@@ -26,6 +26,16 @@ The time counts from when the mod sees your friend arrive. If they were already 
 The mod asks the server for nothing extra. Join does what the game's own friend list does.
 <!-- /drh:show -->
 
+## Changelog
+
+### 1.0.1
+
+- The X now closes the full screen board in a dungeon. All the buttons of the board work there, even over the game's own buttons.
+
+### 1.0.0
+
+- First release.
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).

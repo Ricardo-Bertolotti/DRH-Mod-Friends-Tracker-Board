@@ -77,6 +77,8 @@ class Board {
 
 	var clock:Timer;
 
+	var guard:HudGuard;
+
 	var friends:Array<Friend> = [];
 
 	/** The friends that pass the search and the filters, in order. */
@@ -257,6 +259,7 @@ class Board {
 		root.addEventListener(MouseEvent.RIGHT_MOUSE_DOWN, function(e:MouseEvent) e.stopPropagation());
 		root.addEventListener(MouseEvent.MOUSE_WHEEL, onWheel);
 		main.ctx.overlay.addChild(root);
+		guard = new HudGuard(root);
 		if (main.large || Math.isNaN(main.boardX))
 			center();
 		else
@@ -270,6 +273,7 @@ class Board {
 
 	public function dispose():Void {
 		clock.stop();
+		guard.dispose();
 		drop(null);
 		dropThumb(null);
 		var stage = root.stage;
