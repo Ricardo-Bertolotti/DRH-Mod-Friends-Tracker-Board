@@ -1,10 +1,11 @@
 {
-  "id": "friends_board",
-  "name": "Friends Board",
-  "description": "What the mod does, in one line.",
-  "version": "0.1.0",
-  "author": "Ricardo-Bertolotti",
-  "api": "1.7",
+  "id": "friends_tracker_board",
+  "name": "Friends Tracker Board",
+  "description": "Your friends in one table, with their hero, trophies and dungeon, search and filters, and a button to join them.",
+  "version": "1.0.0",
+  "author": "RB7",
+  "api": "1.7.1",
   "entry": "Main",
-  "uses": []
+  "uses": ["extends"],
+  "drh": "21"
 }
