@@ -129,6 +129,7 @@ class Row {
 		showHero(cast info.skinId);
 		Ui.set(place, where);
 		Ui.set(time, howLong());
+		Ui.tint(time, main.nodes.exists(friend.id) ? Ui.BLUE : Ui.GRAY);
 		var inside = main.inDungeon(friend.id);
 		Ui.tint(place, inside ? Ui.GREEN : Ui.GRAY);
 		together.visible = inside && withYou;
@@ -144,7 +145,7 @@ class Row {
 	/** Time in the dungeon or in town. A plus when the friend was already there when first seen: at least that long. */
 	function howLong():String {
 		if (!main.since.exists(friend.id))
-			return "";
+			return lastSeen();
 		var minutes = Std.int((Timer.stamp() - main.since.get(friend.id)) / 60);
 		var plus = main.earlier.exists(friend.id) ? "+" : "";
 		if (minutes < 1)
@@ -152,6 +153,22 @@ class Row {
 		if (minutes < 60)
 			return minutes + plus + " min";
 		return Std.int(minutes / 60) + " h " + minutes % 60 + plus + " min";
+	}
+
+	/** An offline friend: when the mod last saw them online (they may have played since, while your game was closed). */
+	function lastSeen():String {
+		if (main.nodes.exists(friend.id) || !main.seen.exists(friend.id))
+			return "";
+		var minutes = Std.int((Date.now().getTime() / 1000 - main.seen.get(friend.id)) / 60);
+		if (minutes < 1)
+			return "seen just now";
+		if (minutes < 60)
+			return "seen " + minutes + " min ago";
+		var hours = Std.int(minutes / 60);
+		if (hours < 24)
+			return "seen " + hours + " h ago";
+		var days = Std.int(hours / 24);
+		return "seen " + days + (days == 1 ? " day ago" : " days ago");
 	}
 
 	function part(x:Float, y:Float):Sprite {

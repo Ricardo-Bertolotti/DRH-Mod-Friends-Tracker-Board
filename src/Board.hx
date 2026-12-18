@@ -342,6 +342,8 @@ class Board {
 		// By time: the friends online, in a dungeon or in town, then those offline. By a number: everybody.
 		if (main.sorting >= Main.BY_TIME) {
 			matches.sort(compareNumbers);
+			if (main.sorting == Main.BY_TIME)
+				away.sort(compareSeen);
 			matches = matches.concat(away);
 		}
 		// Favorites first, whatever the sorting.
@@ -383,6 +385,17 @@ class Board {
 		var y = number(b);
 		if (x == y)
 			return Friend.compare(a, b);
+		return (x > y) == main.descending ? 1 : -1;
+	}
+
+	/** Offline friends by when they were last seen, in the same order as the online ones; never seen last. */
+	function compareSeen(a:Friend, b:Friend):Int {
+		var x = main.seen.exists(a.id) ? main.seen.get(a.id) : -1.;
+		var y = main.seen.exists(b.id) ? main.seen.get(b.id) : -1.;
+		if (x == y)
+			return Friend.compare(a, b);
+		if (x < 0 || y < 0)
+			return x < 0 ? 1 : -1;
 		return (x > y) == main.descending ? 1 : -1;
 	}
 
@@ -648,15 +661,16 @@ class Board {
 	// --- Moving ----------------------------------------------------------------------------------
 
 	function grab(_:MouseEvent):Void {
-		dragX = root.x - root.stage.mouseX;
-		dragY = root.y - root.stage.mouseY;
+		// In the overlay's own space (DRH scales it to 1920x1080), not window pixels.
+		dragX = root.x - root.parent.mouseX;
+		dragY = root.y - root.parent.mouseY;
 		root.stage.addEventListener(MouseEvent.MOUSE_MOVE, drag, true);
 		root.stage.addEventListener(MouseEvent.MOUSE_UP, drop, true);
 	}
 
 	function drag(e:MouseEvent):Void {
-		if (e.buttonDown)
-			place(root.stage.mouseX + dragX, root.stage.mouseY + dragY);
+		if (e.buttonDown && root.parent != null)
+			place(root.parent.mouseX + dragX, root.parent.mouseY + dragY);
 		else
 			drop(e);
 	}

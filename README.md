@@ -5,7 +5,7 @@ A mod for [Dungeon Rampage Haxe](https://github.com/Tutez64/Dungeon-Rampage-Haxe
 <!-- drh:show -->
 All your friends in one table, so you see who is playing, where, and can join them with one click.
 
-- Each row has the friend's hero, Steam picture, ascension, trophies, the dungeon they are in or the town, and how long they have been there.
+- Each row has the friend's hero, Steam picture, ascension, trophies, the dungeon they are in or the town, and how long they have been there. Offline friends show when you last saw them online.
 - Ultimate Rampage maps have (UR) after their name, like Arena (UR).
 - Search by name, and filter by map with words like ruins, 2-2 or boss.
 - One click shows only Ultimate Rampage, only Icewater Caverns 2-2 or only the friends in town.
@@ -21,12 +21,17 @@ Press F to open or close the board, in town or in a dungeon. Esc closes it too. 
 
 In a dungeon, Join asks first, because you leave your own dungeon and lose its loot. If a dungeon was full when you tried to join, its button says Full until your friend moves on.
 
-The time counts from when the mod sees your friend arrive. If they were already there when you started the game, the time has a plus, like 5+ min, because it can be longer. Hero, ascension and trophies are from the last time the game loaded your friends, so they can be out of date.
+The time counts from when the mod sees your friend arrive. If they were already there when you started the game, the time has a plus, like 5+ min, because it can be longer. For an offline friend, seen 3 h ago is the last time the mod saw them online, while your game was open or when you closed it. They may have played since, while your game was closed. Hero, ascension and trophies are from the last time the game loaded your friends, so they can be out of date.
 
 The mod asks the server for nothing extra. Join does what the game's own friend list does.
 <!-- /drh:show -->
 
 ## Changelog
+
+### 1.1.0
+
+- Offline friends show when you last saw them online, like seen 3 h ago. Sorting by time puts the most recently seen first.
+- The board follows the mouse exactly when you drag it, on any screen size.
 
 ### 1.0.1
 

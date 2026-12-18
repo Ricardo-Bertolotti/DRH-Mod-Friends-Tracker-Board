@@ -2,7 +2,7 @@
   "id": "friends_tracker_board",
   "name": "Friends Tracker Board",
   "description": "Your friends in one table, with their hero, trophies and dungeon, search and filters, and a button to join them.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "RB7",
   "api": "1.7.1",
   "entry": "Main",

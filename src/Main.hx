@@ -60,6 +60,15 @@ class Main extends Mod {
 	/** Friends who were already there when first seen: for them `since` is when they were first seen. */
 	public var earlier(default, null):Map<Int, Bool> = new Map();
 
+	/**
+	 * When each offline friend was last seen online, in seconds of the clock (kept between games in `seen.json`).
+	 * The game does not know it: it is the moment they went offline while your game was open, or the moment you
+	 * closed it while they were online.
+	 */
+	public var seen(default, null):Map<Int, Float> = new Map();
+
+	var seenChanged:Bool = false;
+
 	/** Friends whose dungeon was full when you tried to join, until they move. */
 	public var full(default, null):Map<Int, Bool> = new Map();
 
@@ -151,6 +160,7 @@ class Main extends Mod {
 	override public function ready(ctx:Context):Void {
 		game = ctx.core.facade;
 		load();
+		loadSeen();
 		onRefresh = function(_) gather();
 		game.eventManager.addEventListener(REFRESH_FRIENDS, onRefresh);
 		onRefused = function(e:RequestEntryFailedEvent) {
@@ -165,6 +175,10 @@ class Main extends Mod {
 
 	override public function dispose():Void {
 		close();
+		// Those still online were seen until now.
+		for (id in nodes.keys())
+			sawLast(id);
+		saveSeen();
 		leavingFor = 0;
 		stopLeaveTimeout();
 		if (gathering != null)
@@ -195,6 +209,8 @@ class Main extends Mod {
 		if (live == null || infos == null)
 			return;
 		if (live != presence) {
+			for (id in nodes.keys())
+				sawLast(id);
 			presence = live;
 			presenceAt = Timer.stamp();
 			nodes = new Map();
@@ -212,8 +228,10 @@ class Main extends Mod {
 		for (i in 0...ids.length) {
 			var id:Int = ids[i];
 			if (!live.isOnline(cast id)) {
-				if (nodes.remove(id))
+				if (nodes.remove(id)) {
 					forget(id);
+					sawLast(id);
+				}
 				continue;
 			}
 			var node:Int = cast live.InDungeonId(cast id);
@@ -228,8 +246,14 @@ class Main extends Mod {
 			if (atLogin || (!known && node != 0))
 				earlier.set(id, true);
 		}
+		saveSeen();
 		if (board != null)
 			board.update(listChanged);
+	}
+
+	function sawLast(id:Int):Void {
+		seen.set(id, Date.now().getTime() / 1000);
+		seenChanged = true;
 	}
 
 	public function toggleFavorite(id:Int):Void {
@@ -444,6 +468,39 @@ class Main extends Mod {
 			}
 		} catch (e:Dynamic) {
 			ctx.log("board.json could not be read, starting fresh. " + e);
+		}
+	}
+
+	function seenFile():String {
+		return ctx.data + "/seen.json";
+	}
+
+	/** Pairs of friend id and seconds. */
+	function loadSeen():Void {
+		try {
+			if (!sys.FileSystem.exists(seenFile()))
+				return;
+			var pairs:Array<Array<Float>> = Json.parse(sys.io.File.getContent(seenFile()));
+			for (pair in pairs)
+				seen.set(Std.int(pair[0]), pair[1]);
+		} catch (e:Dynamic) {
+			ctx.log("seen.json could not be read, starting fresh. " + e);
+		}
+	}
+
+	/** Written only when someone went offline, and only for friends still in the list. */
+	function saveSeen():Void {
+		if (!seenChanged)
+			return;
+		seenChanged = false;
+		var friendIds = [for (id in ids) id => true];
+		try {
+			sys.io.File.saveContent(seenFile(), Json.stringify([
+				for (id in seen.keys())
+					if (friendIds.exists(id) || ids.length == 0) [id, Math.round(seen.get(id))]
+			]));
+		} catch (e:Dynamic) {
+			ctx.log("seen.json could not be saved. " + e);
 		}
 	}
 
